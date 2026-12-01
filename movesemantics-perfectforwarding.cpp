@@ -44,7 +44,6 @@ public:
         if (this != &other)
         {
             delete[] data;
-
             length = other.length;
             data = new char[length + 1];
             strcpy(data, other.data);
@@ -58,10 +57,8 @@ public:
         if (this != &other)
         {
             delete[] data;
-
             data = other.data;
             length = other.length;
-
             other.data = nullptr;
             other.length = 0;
         }
@@ -90,6 +87,8 @@ String createString(T&& value)
 
 int main()
 {
+    const int SIZE = 100000;
+
     char input[1000];
 
     cout << "Enter a string: ";
@@ -97,33 +96,47 @@ int main()
 
     String original(input);
 
-    // Copy Constructor
-    cout << "\nCopy Constructor: ";
-    String copy = original;
-    copy.display();
+    // Benchmark Copy Operations
+    auto startCopy = high_resolution_clock::now();
 
-    // Move Constructor
-    cout << "\nMove Constructor: ";
-    String temp(input);
-    String moved = move(temp);
-    moved.display();
+    for (int i = 0; i < SIZE; i++)
+    {
+        String copy = original;
+    }
 
-    // Copy Assignment
-    cout << "\nCopy Assignment: ";
-    String assigned;
-    assigned = original;
-    assigned.display();
+    auto endCopy = high_resolution_clock::now();
 
-    // Move Assignment
-    cout << "\nMove Assignment: ";
-    String moveAssigned;
-    moveAssigned = move(assigned);
-    moveAssigned.display();
+    auto copyTime =
+        duration_cast<milliseconds>(endCopy - startCopy);
 
-    // Perfect Forwarding
-    cout << "\nPerfect Forwarding Result: ";
+    // Benchmark Move Operations
+    auto startMove = high_resolution_clock::now();
+
+    for (int i = 0; i < SIZE; i++)
+    {
+        String temp(input);
+        String moved = move(temp);
+    }
+
+    auto endMove = high_resolution_clock::now();
+
+    auto moveTime =
+        duration_cast<milliseconds>(endMove - startMove);
+
+    // Perfect Forwarding Demonstration
     String forwarded = createString(input);
+
+    cout << "\nPerfect Forwarding Result: ";
     forwarded.display();
+
+    // Display Benchmark Results
+    cout << "\nCopy Operation Time: "
+         << copyTime.count()
+         << " milliseconds" << endl;
+
+    cout << "Move Operation Time: "
+         << moveTime.count()
+         << " milliseconds" << endl;
 
     return 0;
 }
